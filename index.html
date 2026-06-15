@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Arqueólogo de los Polinomios · Vol. IV</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sand:#E8D5A3; --sand-lt:#F5EDCF; --sand-dk:#C4A96B;
+    --soil:#4A3728; --soil-lt:#6B5040; --soil-dk:#2C1F14;
+    --stone:#8C7B6B; --stone-lt:#B5A898;
+    --moss:#4A6741; --danger:#8B2E0D;
+    --gold:#C8922A; --gold-lt:#F0C060;
+    --parchment:#FBF3DC; --ink:#1E120A;
+    --teal:#2A6B72; --plum:#5A3472; --rust:#7A3A1E;
+    --indigo:#2E3F7A; --copper:#A0622A;
+  }
+
+  body {
+    background-color: #1A1008;
+    background-image:
+      radial-gradient(ellipse at 10% 10%, rgba(42,31,20,.9) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 90%, rgba(20,10,4,1) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 0%, rgba(90,52,114,.12) 0%, transparent 40%),
+      repeating-linear-gradient(70deg,transparent,transparent 70px,rgba(255,255,255,.004) 70px,rgba(255,255,255,.004) 140px);
+    min-height: 100vh;
+    font-family: 'Crimson Text', Georgia, serif;
+    color: var(--sand);
+    padding: 2rem 1rem 3rem;
+  }
+
+  .page-wrap { max-width: 750px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  .site-header { text-align: center; margin-bottom: 2rem; }
+  .header-band { display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem; }
+  .rope-line {
+    flex:1; height: 3px;
+    background: repeating-linear-gradient(90deg, var(--sand-dk) 0px, var(--sand-dk) 8px, transparent 8px, transparent 14px);
+    border-radius: 2px;
+  }
+  .header-emblems { display: flex; gap: .35rem; font-size: 1.55rem; }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    font-weight: 700; color: var(--gold-lt);
+    letter-spacing: .05em;
+    text-shadow: 0 2px 12px rgba(0,0,0,.8), 0 0 50px rgba(200,146,42,.18);
+    line-height: 1.2; margin-bottom: .35rem;
+  }
+  .vol-tag {
+    display: inline-block; font-family: 'Cinzel', serif;
+    font-size: .63rem; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--stone-lt); border: 1px solid var(--soil-lt);
+    padding: 3px 13px; border-radius: 2px; margin-bottom: .35rem;
+  }
+  .subtitle { font-style: italic; font-size: 1rem; color: var(--stone-lt); }
+
+  /* ── PROGRESS ── */
+  .expedition-log {
+    background: rgba(74,55,40,.4); border: 1px solid rgba(196,169,107,.35);
+    border-radius: 3px; padding: .6rem 1.2rem; margin-bottom: 1.3rem;
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .log-label { font-family:'Cinzel',serif; font-size:.67rem; color:var(--sand-dk); letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
+  .dig-track { flex:1; min-width:120px; height:10px; background:var(--soil); border-radius:2px; border:1px solid rgba(196,169,107,.3); overflow:hidden; }
+  .dig-fill { height:100%; background:linear-gradient(90deg,var(--gold) 0%,var(--gold-lt) 100%); border-radius:2px; transition:width .5s ease; }
+  .log-counter { font-family:'Cinzel',serif; font-size:.82rem; color:var(--gold-lt); white-space:nowrap; }
+
+  /* ── ZONE PIPS ── */
+  .zone-strip { display:flex; gap:4px; margin-bottom:1.1rem; }
+  .zone-pip { flex:1; height:5px; border-radius:3px; background:rgba(196,169,107,.15); transition:background .4s; cursor:default; }
+  .zone-pip.active { background:var(--gold); box-shadow:0 0 6px rgba(240,192,96,.4); }
+  .zone-pip.done   { background:rgba(74,103,65,.65); }
+
+  /* ── SCROLL CARD ── */
+  .scroll-card {
+    background: var(--parchment); border-radius:1px;
+    border: 2px solid var(--sand-dk);
+    box-shadow: 0 0 0 5px var(--soil-lt), 0 0 0 6px rgba(196,169,107,.45), 0 16px 48px rgba(0,0,0,.8), inset 0 0 90px rgba(196,169,107,.06);
+    position:relative; overflow:hidden;
+  }
+  .scroll-card::before,.scroll-card::after {
+    content:''; position:absolute; left:0; right:0; height:7px;
+    background: repeating-linear-gradient(90deg, var(--sand-dk) 0px, var(--sand-dk) 10px, var(--gold) 10px, var(--gold) 12px, var(--sand-dk) 12px, var(--sand-dk) 22px);
+  }
+  .scroll-card::before{top:0;} .scroll-card::after{bottom:0;}
+  .scroll-inner { padding:2rem 2.25rem 2.25rem; color:var(--ink); }
+
+  /* ── TOPIC BADGE ── */
+  .topic-badge {
+    display:inline-flex; align-items:center; gap:.4rem;
+    font-family:'Cinzel',serif; font-size:.67rem; letter-spacing:.12em; text-transform:uppercase;
+    background:var(--soil); color:var(--gold-lt);
+    padding:4px 12px; border-radius:2px; margin-bottom:1rem;
+  }
+
+  /* ── QUESTION ── */
+  .artifact-label { font-family:'Cinzel',serif; font-size:.67rem; letter-spacing:.15em; color:var(--stone); text-transform:uppercase; margin-bottom:.4rem; }
+  .question-text { font-size:1.17rem; font-weight:600; color:var(--soil-dk); line-height:1.55; margin-bottom:.55rem; border-left:3px solid var(--gold); padding-left:1rem; }
+
+  /* ── SPECIAL BOXES ── */
+  .hint-box {
+    background:rgba(74,55,40,.07); border:1px dashed var(--sand-dk);
+    border-radius:2px; padding:.58rem 1rem; margin-bottom:.9rem;
+    font-size:.93rem; color:var(--soil-lt); font-style:italic; line-height:1.5;
+  }
+  /* Division long-form display */
+  .division-display {
+    background:rgba(46,63,122,.05); border:1px solid rgba(46,63,122,.2);
+    border-radius:2px; padding:.75rem 1rem; margin-bottom:.9rem;
+    font-family:'Courier New',monospace; font-size:.93rem; color:var(--soil-dk); line-height:1.8;
+    overflow-x:auto;
+  }
+  .division-display .div-line { border-top:1px solid var(--soil); margin:.1rem 0; }
+  .division-display .lbl { font-family:'Cinzel',serif; font-size:.6rem; letter-spacing:.1em; color:var(--stone); text-transform:uppercase; display:block; margin-bottom:.2rem; }
+
+  /* Synthetic division table */
+  .synthetic-table {
+    border-collapse:collapse; margin:.3rem auto .9rem; font-family:'Courier New',monospace;
+    font-size:.95rem; color:var(--soil-dk);
+  }
+  .synthetic-table td {
+    border:1px solid rgba(74,55,40,.25); padding:.32rem .65rem;
+    text-align:center; min-width:36px;
+  }
+  .synthetic-table .th-cell { background:rgba(74,55,40,.1); font-family:'Cinzel',serif; font-size:.62rem; letter-spacing:.08em; color:var(--stone); }
+  .synthetic-table .c-cell  { background:rgba(200,146,42,.12); font-weight:700; }
+  .synthetic-table .r-cell  { background:rgba(74,103,65,.12); border-top:2px solid var(--moss); }
+  .synthetic-wrap { overflow-x:auto; margin-bottom:.9rem; text-align:center; }
+  .synthetic-label { font-family:'Cinzel',serif; font-size:.62rem; letter-spacing:.1em; color:var(--stone); text-transform:uppercase; display:block; margin-bottom:.4rem; }
+
+  /* theorem / formula box */
+  .theorem-box {
+    background:rgba(90,52,114,.06); border:1px solid rgba(90,52,114,.22);
+    border-radius:2px; padding:.65rem 1rem; margin-bottom:.9rem;
+    font-size:.94rem; color:var(--soil-dk); line-height:1.6;
+  }
+  .theorem-box strong { color:var(--plum); }
+  .theorem-box code { font-family:'Courier New',monospace; font-size:.88rem; color:var(--plum); background:rgba(90,52,114,.08); padding:1px 5px; border-radius:2px; }
+
+  .geo-hint {
+    background:rgba(42,107,114,.07); border:1px dashed rgba(42,107,114,.35);
+    border-radius:2px; padding:.58rem 1rem; margin-bottom:.9rem;
+    font-size:.91rem; color:var(--teal); line-height:1.5;
+  }
+  .geo-hint strong { color:var(--teal); }
+
+  /* ── OPTIONS ── */
+  .options-grid { display:grid; gap:.5rem; margin-bottom:.8rem; }
+  .opt-btn {
+    display:flex; align-items:center; gap:.7rem; width:100%; text-align:left;
+    background:rgba(232,213,163,.26); border:1.5px solid var(--sand-dk); border-radius:2px;
+    padding:.62rem 1rem; cursor:pointer;
+    font-family:'Crimson Text',serif; font-size:1.05rem; color:var(--soil-dk);
+    transition:background .13s, border-color .13s, transform .1s;
+  }
+  .opt-btn:hover:not(:disabled) { background:rgba(200,146,42,.17); border-color:var(--gold); transform:translateX(4px); }
+  .opt-btn:disabled { cursor:default; transform:none; }
+  .opt-letter {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; min-width:26px;
+    font-family:'Cinzel',serif; font-size:.72rem; font-weight:700;
+    border:1.5px solid var(--sand-dk); border-radius:50%; color:var(--stone);
+    transition:background .13s, border-color .13s, color .13s;
+  }
+  .opt-btn.correct { background:rgba(74,103,65,.13); border-color:var(--moss); }
+  .opt-btn.correct .opt-letter { background:var(--moss); border-color:var(--moss); color:#fff; }
+  .opt-btn.wrong   { background:rgba(139,46,13,.09);  border-color:var(--danger); }
+  .opt-btn.wrong   .opt-letter { background:var(--danger); border-color:var(--danger); color:#fff; }
+
+  /* ── FEEDBACK ── */
+  .discovery-box {
+    display:flex; gap:.7rem; border-radius:2px; padding:.82rem 1rem;
+    margin-top:.65rem; font-size:.96rem; line-height:1.55; border:1.5px solid;
+  }
+  .discovery-box.correct { background:rgba(74,103,65,.08); border-color:var(--moss); }
+  .discovery-box.wrong   { background:rgba(139,46,13,.07); border-color:var(--danger); }
+  .discovery-icon { font-size:1.2rem; flex-shrink:0; margin-top:2px; }
+  .discovery-text { color:var(--soil-dk); }
+  .discovery-text strong { color:var(--soil-dk); }
+  .discovery-text code { font-family:'Courier New',monospace; font-size:.86rem; color:var(--teal); background:rgba(42,107,114,.1); padding:1px 4px; border-radius:2px; }
+
+  /* ── NAV ── */
+  .nav-row { display:flex; justify-content:space-between; align-items:center; margin-top:1.35rem; flex-wrap:wrap; gap:.7rem; }
+  .nav-score { font-family:'Cinzel',serif; font-size:.77rem; color:var(--stone); letter-spacing:.04em; }
+  .nav-score span { color:var(--gold); font-weight:700; }
+  .btn-group { display:flex; gap:.45rem; }
+  .nav-btn {
+    font-family:'Cinzel',serif; font-size:.77rem; letter-spacing:.08em;
+    padding:.48rem 1.1rem; border-radius:2px; cursor:pointer;
+    transition:background .13s, color .13s, transform .1s;
+    border:1.5px solid var(--sand-dk); background:transparent; color:var(--soil-dk);
+  }
+  .nav-btn:hover:not(:disabled) { background:var(--sand-dk); }
+  .nav-btn:active:not(:disabled) { transform:scale(.97); }
+  .nav-btn:disabled { opacity:.25; cursor:default; }
+  .nav-btn.primary { background:var(--soil); border-color:var(--gold); color:var(--gold-lt); }
+  .nav-btn.primary:hover:not(:disabled) { background:var(--soil-lt); }
+
+  /* ── RESULT ── */
+  .result-screen { text-align:center; padding:.6rem .2rem; }
+  .relic-wrap { position:relative; width:130px; height:130px; margin:0 auto 1.3rem; }
+  .relic-svg  { position:absolute; top:0; left:0; }
+  .relic-inner { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .relic-pct { font-family:'Cinzel',serif; font-size:2rem; font-weight:700; line-height:1; }
+  .relic-sub { font-family:'Cinzel',serif; font-size:.57rem; letter-spacing:.14em; text-transform:uppercase; color:var(--stone); margin-top:3px; }
+  .result-title { font-family:'Cinzel',serif; font-size:1.3rem; color:var(--soil-dk); margin-bottom:.42rem; font-weight:700; }
+  .result-msg { font-size:1rem; color:var(--stone); line-height:1.62; max-width:490px; margin:0 auto 1.5rem; font-style:italic; }
+  .stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:.65rem; margin-bottom:1.5rem; }
+  .stat-cell { background:rgba(74,55,40,.08); border:1px solid var(--sand-dk); border-radius:2px; padding:.65rem .4rem; }
+  .stat-n { font-family:'Cinzel',serif; font-size:1.5rem; font-weight:700; display:block; }
+  .stat-n.good{color:var(--moss);} .stat-n.bad{color:var(--danger);} .stat-n.neu{color:var(--gold);}
+  .stat-l { font-size:.8rem; color:var(--stone); display:block; margin-top:2px; }
+  .section-divider { display:flex; align-items:center; gap:.7rem; margin:1rem 0; }
+  .divider-line { flex:1; height:1px; background:var(--sand-dk); }
+  .divider-gem { color:var(--gold); font-size:.75rem; }
+  .topics-heading { font-family:'Cinzel',serif; font-size:.67rem; letter-spacing:.14em; color:var(--stone); text-transform:uppercase; margin-bottom:.6rem; }
+  /* Zone bars */
+  .zone-result { margin-bottom:1.4rem; }
+  .zone-row { display:flex; align-items:center; gap:.55rem; margin-bottom:.42rem; }
+  .zone-name { font-family:'Cinzel',serif; font-size:.62rem; letter-spacing:.05em; color:var(--stone); white-space:nowrap; min-width:155px; text-align:right; }
+  .zone-bar-wrap { flex:1; height:8px; background:rgba(74,55,40,.2); border-radius:2px; overflow:hidden; }
+  .zone-bar-fill { height:100%; border-radius:2px; transition:width .6s ease; }
+  .zone-score-lbl { font-family:'Cinzel',serif; font-size:.63rem; color:var(--gold); min-width:28px; }
+
+  @media(max-width:520px){
+    .scroll-inner{padding:1.4rem 1rem;}
+    .question-text{font-size:1rem;}
+    .opt-btn{font-size:.9rem;}
+    h1{font-size:1.3rem;}
+    .zone-name{min-width:105px; font-size:.56rem;}
+    .synthetic-table td{padding:.25rem .45rem; font-size:.82rem;}
+    .division-display{font-size:.82rem;}
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="site-header">
+    <div class="header-band">
+      <div class="rope-line"></div>
+      <div class="header-emblems">🪬 ⚖️ 🪬</div>
+      <div class="rope-line"></div>
+    </div>
+    <div class="vol-tag">Expedición · Volumen IV</div>
+    <h1>El Arqueólogo de los Polinomios</h1>
+    <p class="subtitle">División, División Sintética &amp; Teorema del Residuo · Cámara Secreta</p>
+  </header>
+
+  <div class="expedition-log">
+    <span class="log-label">⛏ Excavación</span>
+    <div class="dig-track"><div class="dig-fill" id="dig-fill" style="width:0%"></div></div>
+    <span class="log-counter" id="log-counter">0 / 18</span>
+  </div>
+
+  <div class="scroll-card">
+    <div class="scroll-inner" id="quiz-root"></div>
+  </div>
+
+</div>
+
+<script>
+const LETTERS = ['A','B','C','D'];
+
+const ZONES = [
+  "Conceptos de División",
+  "División Larga",
+  "Verificación",
+  "División Sintética",
+  "Teorema del Residuo",
+  "Factorización"
+];
+
+/* ─────────────────────────────────────────────
+   PREGUNTAS
+───────────────────────────────────────────── */
+const questions = [
+
+  /* ══ ZONA 0 — CONCEPTOS ══ */
+  {
+    zone:0, topic:"Conceptos de División",
+    q:"En la división de polinomios P(x) ÷ D(x) = Q(x) + R(x)/D(x), ¿cómo se llama P(x)?",
+    hint:null, synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:["Dividendo","Divisor","Cociente","Residuo"],
+    ans:0,
+    exp:"<strong>P(x)</strong> es el <strong>dividendo</strong>: el polinomio que se divide. D(x) es el divisor, Q(x) el cociente y R(x) el residuo."
+  },
+  {
+    zone:0, topic:"Conceptos de División",
+    q:"¿Qué condición debe cumplir el grado del residuo R(x) respecto al divisor D(x) en una división de polinomios?",
+    hint:null, synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "El grado de R(x) debe ser menor que el grado de D(x)",
+      "El grado de R(x) debe ser igual al grado de D(x)",
+      "El grado de R(x) debe ser mayor que el grado de D(x)",
+      "El residuo siempre es cero en toda división"
+    ],
+    ans:0,
+    exp:"La división termina cuando el grado del residuo <strong>es menor</strong> que el grado del divisor. Si el grado del residuo fuera igual o mayor, se puede continuar dividiendo."
+  },
+  {
+    zone:0, topic:"Conceptos de División",
+    q:"Si al dividir dos polinomios el residuo es 0, ¿qué concluimos?",
+    hint:null, synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "El divisor es un factor del dividendo",
+      "El cociente es igual al dividendo",
+      "El divisor y el dividendo son iguales",
+      "La división no se puede realizar"
+    ],
+    ans:0,
+    exp:"Residuo = 0 implica que <code>P(x) = D(x) · Q(x)</code>, es decir, D(x) <strong>divide exactamente</strong> a P(x) y por lo tanto es un factor del dividendo."
+  },
+
+  /* ══ ZONA 1 — DIVISIÓN LARGA ══ */
+  {
+    zone:1, topic:"División Larga de Polinomios",
+    q:"Divide (x³ − 3x² + 3x − 1) ÷ (x − 1) usando el algoritmo largo. ¿Cuál es el cociente?",
+    hint:"Ordena ambos polinomios de mayor a menor grado y aplica el algoritmo largo paso a paso.",
+    synth:null,
+    divDisplay:{
+      lines:[
+        "x³ − 3x² + 3x − 1  |  x − 1",
+        "─────────────────────────────",
+        "−(x³ −  x²)         |  x²",
+        "      −2x² + 3x     |",
+        "      −(−2x² + 2x)  |  − 2x",
+        "              x − 1 |",
+        "            −(x − 1)|  + 1",
+        "                  0 |"
+      ]
+    },
+    theorem:null, geo:null,
+    opts:["x² − 2x + 1","x² + 2x − 1","x² − 2x − 1","x² + 2x + 1"],
+    ans:0,
+    exp:"El algoritmo largo produce: cociente <code>x² − 2x + 1</code>, residuo <code>0</code>. Observa que <code>x² − 2x + 1 = (x−1)²</code>, así que <code>(x−1)³</code> se factoriza completamente."
+  },
+  {
+    zone:1, topic:"División Larga de Polinomios",
+    q:"Al dividir (2x³ + x² − 5x + 2) ÷ (x + 2) por el algoritmo largo, ¿cuáles son el cociente y el residuo?",
+    hint:"Recuerda: si el divisor tiene un signo negativo en su término independiente, el valor de c es negativo.",
+    synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "Cociente: 2x² − 3x + 1 · Residuo: 0",
+      "Cociente: 2x² + 5x + 5 · Residuo: 12",
+      "Cociente: 2x² − 3x − 1 · Residuo: 4",
+      "Cociente: 2x² + 3x − 1 · Residuo: 0"
+    ],
+    ans:0,
+    exp:"Aplicando la división larga: <code>(2x³+x²−5x+2) ÷ (x+2) = 2x²−3x+1</code> con residuo <code>0</code>. Verificación: <code>(x+2)(2x²−3x+1) = 2x³−3x²+x+4x²−6x+2 = 2x³+x²−5x+2 ✓</code>"
+  },
+  {
+    zone:1, topic:"División Larga de Polinomios",
+    q:"Divide (x⁴ − 1) ÷ (x − 1). ¿Cuál es el cociente?",
+    hint:"Cuando faltan términos (x³, x², x), agrega coeficientes 0 como marcadores de posición.",
+    synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:["x³ + x² + x + 1","x³ − x² + x − 1","x³ + x² − x + 1","x³ − x² − x − 1"],
+    ans:0,
+    exp:"Reescribe el dividendo como <code>x⁴ + 0x³ + 0x² + 0x − 1</code>. La división larga da cociente <code>x³ + x² + x + 1</code>, residuo <code>0</code>. Esto generaliza la factorización de diferencia de potencias."
+  },
+
+  /* ══ ZONA 2 — VERIFICACIÓN ══ */
+  {
+    zone:2, topic:"Verificación de la División",
+    q:"¿Cuál es la fórmula de verificación de la división de polinomios?",
+    hint:null, synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "Dividendo = Divisor × Cociente + Residuo",
+      "Dividendo = Divisor + Cociente × Residuo",
+      "Cociente = Dividendo × Divisor − Residuo",
+      "Residuo = Dividendo − Divisor × Cociente"
+    ],
+    ans:0,
+    exp:"La relación fundamental es: <code>P(x) = D(x) · Q(x) + R(x)</code>. Es análoga a la división de enteros y sirve para comprobar cualquier división de polinomios."
+  },
+  {
+    zone:2, topic:"Verificación de la División",
+    q:"Al dividir P(x) ÷ D(x) se obtiene cociente Q(x) = 3x − 2 y residuo R(x) = 5, con divisor D(x) = x + 1. ¿Cuál es P(x)?",
+    hint:"Aplica: P(x) = D(x) · Q(x) + R(x).",
+    synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:["3x² + x + 3","3x² − x + 3","3x² + x − 3","3x² − x − 3"],
+    ans:0,
+    exp:"<code>P(x) = (x+1)(3x−2) + 5 = 3x²−2x+3x−2+5 = 3x² + x + 3</code>."
+  },
+
+  /* ══ ZONA 3 — DIVISIÓN SINTÉTICA ══ */
+  {
+    zone:3, topic:"División Sintética",
+    q:"¿En qué caso se puede aplicar la división sintética directamente?",
+    hint:null, synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "Cuando el divisor es un binomio de la forma (x − c) con coeficiente 1 en x",
+      "Cuando el divisor es cualquier polinomio de grado 2",
+      "Cuando el dividendo y el divisor tienen el mismo grado",
+      "Cuando el residuo de la división es cero"
+    ],
+    ans:0,
+    exp:"La división sintética es aplicable cuando el divisor es <strong>lineal de la forma (x − c)</strong>, es decir, coeficiente 1 en x y una constante c. Para divisores como (2x − 3) se requiere una adaptación."
+  },
+  {
+    zone:3, topic:"División Sintética",
+    q:"Usa la división sintética para dividir (x³ − 6x² + 11x − 6) ÷ (x − 2). ¿Cuál es el cociente?",
+    hint:"Valor de c = 2. Escribe los coeficientes del dividendo y aplica el esquema sintético.",
+    synth:{
+      c:"2",
+      headers:["x³","x²","x","cte"],
+      coeffs:["1","−6","11","−6"],
+      rows:[
+        ["","2","−8","6"],
+        ["1","−4","3","0"]
+      ],
+      labels:["Coeficientes","Bajar → Multiplicar → Sumar","Cociente / Residuo"]
+    },
+    divDisplay:null, theorem:null, geo:null,
+    opts:["x² − 4x + 3","x² + 4x − 3","x² − 4x − 3","x² + 4x + 3"],
+    ans:0,
+    exp:"Esquema sintético con c = 2: fila resultante <code>1 | −4 | 3 | 0</code>. Cociente: <code>x² − 4x + 3</code>, residuo: <code>0</code>. Esto indica que (x−2) es factor del dividendo."
+  },
+  {
+    zone:3, topic:"División Sintética",
+    q:"Al aplicar la división sintética de (2x³ + 3x² − 11x − 6) ÷ (x − 2), ¿qué valor de c se usa y cuál es el residuo?",
+    hint:"El valor de c se extrae directamente del divisor (x − c).",
+    synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "c = 2 · Residuo = 0",
+      "c = −2 · Residuo = 0",
+      "c = 2 · Residuo = 6",
+      "c = −2 · Residuo = 6"
+    ],
+    ans:0,
+    exp:"Para el divisor <code>(x − 2)</code> se usa <code>c = 2</code>. Esquema: <code>2 | 3 | −11 | −6</code> → bajamos 2, 2×2=4 → 7, 7×2=14 → 3, 3×2=6 → 0. Residuo = <code>0</code>."
+  },
+  {
+    zone:3, topic:"División Sintética — Condiciones",
+    q:"¿Qué debes hacer antes de aplicar la división sintética si el dividendo tiene términos faltantes (por ejemplo x³ + x − 5, sin x²)?",
+    hint:null, synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "Insertar coeficiente 0 para el término faltante: 1 · 0 · 1 · −5",
+      "Eliminar ese grado del esquema sin marcarlo",
+      "Dividir solo los términos presentes ignorando el faltante",
+      "Cambiar el orden de los coeficientes para completar"
+    ],
+    ans:0,
+    exp:"Antes de aplicar la división sintética, se deben incluir <strong>coeficientes 0</strong> para los grados ausentes. Para <code>x³ + x − 5</code> los coeficientes son <code>1, 0, 1, −5</code>."
+  },
+
+  /* ══ ZONA 4 — TEOREMA DEL RESIDUO ══ */
+  {
+    zone:4, topic:"Teorema del Residuo",
+    q:"El Teorema del Residuo establece que el residuo de dividir P(x) ÷ (x − c) es igual a:",
+    hint:null, synth:null, divDisplay:null,
+    theorem:"Teorema del Residuo: si P(x) se divide entre (x − c), el residuo R = P(c).",
+    geo:null,
+    opts:["P(c)","P(0)","P(−c)","El coeficiente líder de P(x)"],
+    ans:0,
+    exp:"El <strong>Teorema del Residuo</strong> afirma que <code>R = P(c)</code>. Es decir, basta evaluar el polinomio en <code>x = c</code> para conocer el residuo sin efectuar la división completa."
+  },
+  {
+    zone:4, topic:"Teorema del Residuo",
+    q:"¿Cuál es el residuo de dividir P(x) = x³ − 4x + 6 entre (x − 2)?",
+    hint:"Aplica el Teorema del Residuo: evalúa P(2).",
+    synth:null, divDisplay:null,
+    theorem:"R = P(c) → sustituye c = 2 directamente en P(x).",
+    geo:null,
+    opts:["6","−2","14","0"],
+    ans:0,
+    exp:"<code>P(2) = 2³ − 4(2) + 6 = 8 − 8 + 6 = 6</code>. El residuo es <code>6</code>. No hace falta ejecutar la división completa."
+  },
+  {
+    zone:4, topic:"Teorema del Residuo",
+    q:"Si P(c) = 0, ¿qué nos dice el Teorema del Residuo sobre (x − c)?",
+    hint:null, synth:null, divDisplay:null,
+    theorem:"Teorema del Factor: P(c) = 0 ⟺ (x − c) es factor de P(x).",
+    geo:null,
+    opts:[
+      "(x − c) es un factor de P(x)",
+      "P(x) tiene grado cero",
+      "El cociente de la división es cero",
+      "P(x) no se puede factorizar"
+    ],
+    ans:0,
+    exp:"Si <code>P(c) = 0</code>, el residuo es 0, lo que significa que <code>(x − c)</code> <strong>divide exactamente</strong> a P(x). Esto es el <strong>Teorema del Factor</strong>, consecuencia directa del Teorema del Residuo."
+  },
+
+  /* ══ ZONA 5 — FACTORIZACIÓN ══ */
+  {
+    zone:5, topic:"División Sintética y Factorización",
+    q:"Se divide P(x) = x³ − 6x² + 11x − 6 entre (x − 1) y el residuo es 0. El cociente es x² − 5x + 6. ¿Cuál es la factorización completa de P(x)?",
+    hint:"Factoriza el cociente cuadrático para obtener todos los factores lineales.",
+    synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "(x − 1)(x − 2)(x − 3)",
+      "(x + 1)(x − 2)(x − 3)",
+      "(x − 1)(x + 2)(x − 3)",
+      "(x − 1)(x − 2)(x + 3)"
+    ],
+    ans:0,
+    exp:"Cociente <code>x²−5x+6 = (x−2)(x−3)</code>. Entonces <code>P(x) = (x−1)(x−2)(x−3)</code>. Las raíces son 1, 2 y 3, que se pueden verificar con el Teorema del Residuo."
+  },
+  {
+    zone:5, topic:"División Sintética y Factorización",
+    q:"¿Qué relación conecta las raíces de un polinomio con su factorización mediante división sintética?",
+    hint:null, synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "Si c es raíz de P(x), entonces (x − c) es un factor lineal de P(x)",
+      "Si c es raíz de P(x), entonces (x + c) es un factor de P(x)",
+      "Las raíces del polinomio son los coeficientes de los factores",
+      "Toda raíz de P(x) es también raíz de su cociente"
+    ],
+    ans:0,
+    exp:"Por el Teorema del Factor: <code>P(c) = 0 ⟺ (x−c) divide a P(x)</code>. La división sintética con valor c produce el cociente restante, que puede tener más factores para continuar la descomposición."
+  },
+  {
+    zone:5, topic:"División Sintética y Factorización",
+    q:"P(x) = x³ + x² − 4x − 4. Sabiendo que x = −1 es raíz, ¿cuál es la factorización completa?",
+    hint:"Usa la división sintética con c = −1, luego factoriza el cociente cuadrático resultante.",
+    synth:null, divDisplay:null, theorem:null, geo:null,
+    opts:[
+      "(x + 1)(x − 2)(x + 2)",
+      "(x − 1)(x − 2)(x + 2)",
+      "(x + 1)(x + 2)(x + 2)",
+      "(x + 1)(x − 2)(x − 2)"
+    ],
+    ans:0,
+    exp:"División sintética con c = −1: coeficientes <code>1 | 1 | −4 | −4</code> → resultado <code>1 | 0 | −4 | 0</code>. Cociente: <code>x² − 4 = (x−2)(x+2)</code>. Factorización: <code>(x+1)(x−2)(x+2)</code>."
+  }
+];
+
+/* ── setup ── */
+function shuffleArr(a){ return [...a].sort(()=>Math.random()-.5); }
+const byZone = ZONES.map((_,zi)=>shuffleArr(questions.filter(q=>q.zone===zi)));
+const pool   = byZone.flat();
+
+let current=0, score=0;
+const answers    = {};
+const zoneScores = ZONES.map(()=>({correct:0,total:0}));
+
+function updateProgress(){
+  document.getElementById('dig-fill').style.width=(current/pool.length*100)+'%';
+  document.getElementById('log-counter').textContent=current+' / '+pool.length;
+}
+
+function getZonePips(){
+  let h='<div class="zone-strip">';
+  ZONES.forEach((_,zi)=>{
+    const first=pool.findIndex(q=>q.zone===zi);
+    const last =first+byZone[zi].length-1;
+    let cls='zone-pip';
+    if(current>last)cls+=' done';
+    else if(current>=first)cls+=' active';
+    h+=`<div class="${cls}" title="${ZONES[zi]}"></div>`;
+  });
+  return h+'</div>';
+}
+
+function buildSynth(s){
+  if(!s)return'';
+  let h=`<div class="synthetic-wrap">
+    <span class="synthetic-label">Esquema de División Sintética</span>
+    <table class="synthetic-table"><tbody>`;
+  /* header row */
+  h+='<tr><td class="th-cell c-cell">c = '+s.c+'</td>';
+  s.headers.forEach(hd=>h+='<td class="th-cell">'+hd+'</td>');
+  h+='</tr>';
+  /* coefficient row */
+  h+='<tr><td class="th-cell">Coef.</td>';
+  s.coeffs.forEach(cf=>h+='<td>'+cf+'</td>');
+  h+='</tr>';
+  /* operation rows */
+  s.rows.forEach((row,ri)=>{
+    const isLast=ri===s.rows.length-1;
+    h+='<tr>';
+    h+='<td class="th-cell">'+(isLast?'Resultado':'')+'</td>';
+    row.forEach(cell=>h+='<td class="'+(isLast?'r-cell':'')+'">'+cell+'</td>');
+    h+='</tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
+
+function buildDivDisplay(d){
+  if(!d)return'';
+  let h='<div class="division-display"><span class="lbl">Algoritmo de División Larga</span>';
+  d.lines.forEach(l=>{
+    if(l.startsWith('─')||l.startsWith('━'))
+      h+='<div class="div-line"></div>';
+    else
+      h+='<div>'+l+'</div>';
+  });
+  return h+'</div>';
+}
+
+function render(){
+  const q=pool[current];
+  const answered=answers[current]!==undefined;
+  const sel=answers[current];
+  updateProgress();
+
+  const hintHtml    = q.hint     ? `<div class="hint-box">📜 <em>${q.hint}</em></div>`:'';
+  const theoremHtml = q.theorem  ? `<div class="theorem-box">📐 <strong>Enunciado:</strong> ${q.theorem}</div>`:'';
+  const geoHtml     = q.geo      ? `<div class="geo-hint">📐 <strong>Fórmula:</strong> ${q.geo}</div>`:'';
+  const synthHtml   = buildSynth(q.synth);
+  const divHtml     = buildDivDisplay(q.divDisplay);
+
+  const optsHtml=q.opts.map((opt,i)=>{
+    let cls='opt-btn';
+    if(answered){
+      if(i===q.ans)cls+=' correct';
+      else if(i===sel&&i!==q.ans)cls+=' wrong';
+    }
+    return`<button class="${cls}" onclick="choose(${i})" ${answered?'disabled':''}>
+      <span class="opt-letter">${LETTERS[i]}</span><span>${opt}</span>
+    </button>`;
+  }).join('');
+
+  let feedbackHtml='';
+  if(answered){
+    const ok=sel===q.ans;
+    feedbackHtml=`<div class="discovery-box ${ok?'correct':'wrong'}">
+      <span class="discovery-icon">${ok?'💎':'🪨'}</span>
+      <span class="discovery-text"><strong>${ok?'¡Reliquia encontrada!':'Artefacto incorrecto.'}</strong> ${q.exp}</span>
+    </div>`;
+  }
+
+  const prevDis=current===0?'disabled':'';
+  const nextBtn=answered&&current<pool.length-1?`<button class="nav-btn primary" onclick="next()">Siguiente ›</button>`:'';
+  const finBtn =answered&&current===pool.length-1?`<button class="nav-btn primary" onclick="showResult()">Ver hallazgos »</button>`:'';
+
+  document.getElementById('quiz-root').innerHTML=`
+    ${getZonePips()}
+    <div class="topic-badge">⛏ ${q.topic}</div>
+    <div class="artifact-label">Pregunta ${current+1} de ${pool.length}</div>
+    <div class="question-text">${q.q}</div>
+    ${hintHtml}${theoremHtml}${geoHtml}${divHtml}${synthHtml}
+    <div class="options-grid">${optsHtml}</div>
+    ${feedbackHtml}
+    <div class="nav-row">
+      <span class="nav-score">Hallazgos: <span>${score}</span></span>
+      <div class="btn-group">
+        <button class="nav-btn" onclick="prev()" ${prevDis}>‹ Anterior</button>
+        ${nextBtn}${finBtn}
+      </div>
+    </div>`;
+}
+
+function choose(i){
+  if(answers[current]!==undefined)return;
+  answers[current]=i;
+  const q=pool[current];
+  zoneScores[q.zone].total++;
+  if(i===q.ans){score++;zoneScores[q.zone].correct++;}
+  render();
+}
+function next(){current++;render();}
+function prev(){current--;render();}
+
+function showResult(){
+  const total=pool.length;
+  const pct=Math.round((score/total)*100);
+  document.getElementById('dig-fill').style.width='100%';
+  document.getElementById('log-counter').textContent=total+' / '+total;
+
+  let title,msg,color,emoji;
+  const circ=2*Math.PI*54, filled=circ*(pct/100);
+
+  if(pct>=85){
+    title='Descifrador de la Cámara Secreta'; emoji='🏆'; color='#4A6741';
+    msg='Dominaste la división larga, la sintética, el Teorema del Residuo y la factorización. La cámara más profunda del saber algebraico ha sido conquistada.';
+  } else if(pct>=60){
+    title='Explorador de las Profundidades'; emoji='🗺️'; color='#C8922A';
+    msg='Buen trabajo en la cámara. Revisa el esquema sintético y el Teorema del Residuo para alcanzar el nivel de maestro descifrador.';
+  } else {
+    title='Aprendiz ante la Cripta'; emoji='⛏'; color='#8B2E0D';
+    msg='Las profundidades de la división aún son un misterio. Repasa el algoritmo largo, las condiciones de la división sintética y el Teorema del Residuo.';
+  }
+
+  const wrong=total-score;
+  const zoneBarHtml=ZONES.map((name,zi)=>{
+    const zs=zoneScores[zi];
+    const zpct=zs.total>0?Math.round((zs.correct/zs.total)*100):0;
+    const bc=zpct>=80?'#4A6741':zpct>=50?'#C8922A':'#8B2E0D';
+    return`<div class="zone-row">
+      <span class="zone-name">${name}</span>
+      <div class="zone-bar-wrap"><div class="zone-bar-fill" style="width:${zpct}%;background:${bc};"></div></div>
+      <span class="zone-score-lbl">${zs.correct}/${zs.total}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('quiz-root').innerHTML=`
+    <div class="result-screen">
+      <div class="relic-wrap">
+        <svg class="relic-svg" width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="54" fill="none" stroke="rgba(74,55,40,0.3)" stroke-width="8"/>
+          <circle cx="65" cy="65" r="54" fill="none" stroke="${color}" stroke-width="8"
+            stroke-dasharray="${filled.toFixed(2)} ${(circ-filled).toFixed(2)}"
+            stroke-dashoffset="${(circ*.25).toFixed(2)}" stroke-linecap="round"/>
+        </svg>
+        <div class="relic-inner">
+          <span class="relic-pct" style="color:${color};">${pct}%</span>
+          <span class="relic-sub">Precisión</span>
+        </div>
+      </div>
+      <div class="result-title">${emoji} ${title}</div>
+      <p class="result-msg">${msg}</p>
+      <div class="section-divider"><div class="divider-line"></div><span class="divider-gem">◆</span><div class="divider-line"></div></div>
+      <div class="stat-row">
+        <div class="stat-cell"><span class="stat-n good">${score}</span><span class="stat-l">Correctas</span></div>
+        <div class="stat-cell"><span class="stat-n bad">${wrong}</span><span class="stat-l">Incorrectas</span></div>
+        <div class="stat-cell"><span class="stat-n neu">${total}</span><span class="stat-l">Total</span></div>
+      </div>
+      <div class="section-divider"><div class="divider-line"></div><span class="divider-gem">◆</span><div class="divider-line"></div></div>
+      <p class="topics-heading">Rendimiento por zona</p>
+      <div class="zone-result">${zoneBarHtml}</div>
+      <button class="nav-btn primary" onclick="restart()">⛏ Nueva Expedición</button>
+    </div>`;
+}
+
+function restart(){
+  current=0;score=0;
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  ZONES.forEach((_,zi)=>{zoneScores[zi].correct=0;zoneScores[zi].total=0;});
+  byZone.forEach(arr=>arr.sort(()=>Math.random()-.5));
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
